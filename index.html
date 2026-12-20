@@ -194,6 +194,39 @@
     .gift{width:46px;height:46px;font-size:22px;right:10px;bottom:10px;opacity:.92}
     nav a{font-size:.86rem;padding:7px 12px}
   }
+  /* ---------- SPLASH (apri il regalo) ---------- */
+  .splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:24px;cursor:pointer;
+    background:radial-gradient(circle at 50% 35%,#1f8a9c 0%,#063a4a 70%);transition:opacity .6s ease, visibility .6s}
+  .splash.gone{opacity:0;visibility:hidden;pointer-events:none}
+  .splash .box{font-size:120px;line-height:1;animation:shake 1.6s ease-in-out infinite;filter:drop-shadow(0 18px 30px rgba(0,0,0,.35))}
+  .splash h2{color:#fff;font-size:2.1rem;margin:22px 0 6px}
+  .splash p{margin:0;font-weight:800;opacity:.92;font-size:1.1rem}
+  .splash .tap{margin-top:26px;background:var(--gold);color:#3a2a00;font-family:'Fredoka';font-weight:700;font-size:1.25rem;padding:14px 30px;border-radius:999px;box-shadow:0 10px 26px rgba(255,183,3,.45);animation:pulse 1.6s infinite}
+  .splash .skip{margin-top:18px;color:#cfe9ee;font-weight:700;font-size:.9rem;text-decoration:underline;background:none;border:none;cursor:pointer}
+  .splash .stars{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .splash .stars span{position:absolute;font-size:18px;animation:twinkle 2.4s ease-in-out infinite}
+  @keyframes shake{0%,100%{transform:rotate(0) scale(1)}10%{transform:rotate(-10deg) scale(1.05)}20%{transform:rotate(10deg) scale(1.05)}30%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}50%{transform:rotate(0)}}
+  @keyframes twinkle{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+
+  /* ---------- JUKEBOX ---------- */
+  .jukebox{position:fixed;left:12px;bottom:12px;z-index:90;width:236px;background:#fff;border-radius:20px;box-shadow:0 14px 34px rgba(6,58,74,.3);overflow:hidden;border:3px solid var(--xmas);transition:width .3s}
+  .jukebox .top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(90deg,var(--xmas),#a3162a);color:#fff}
+  .jukebox .top b{font-family:'Fredoka';font-size:.95rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .jukebox .vid{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+  .jukebox .vid iframe,.jukebox .vid #ytplayer{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .jukebox .now{padding:8px 10px 2px;font-weight:800;font-size:.82rem;color:var(--deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .jukebox .ctrl{display:flex;gap:6px;padding:6px 10px 10px}
+  .jukebox .ctrl button{flex:1;border:none;border-radius:12px;background:var(--sand);font-size:1.15rem;padding:7px 0;cursor:pointer}
+  .jukebox .ctrl button:active{transform:scale(.94)}
+  .jukebox .mini{background:none;border:none;color:#fff;font-size:1.1rem;cursor:pointer;padding:0 2px}
+  .eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+  .eq i{width:3px;background:#fff;border-radius:2px;animation:eq .9s ease-in-out infinite}
+  .eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+  .paused .eq i{animation-play-state:paused;height:4px}
+  @keyframes eq{0%,100%{height:4px}50%{height:14px}}
+  .jukebox.small{width:150px}
+  .jukebox.small .now,.jukebox.small .ctrl{display:none}
+  @media(max-width:620px){.jukebox{width:200px;left:10px;bottom:10px}.jukebox.small{width:132px}}
 </style>
 </head>
 <body>
@@ -570,6 +603,23 @@
   <small>Foto dell'hotel: Charmillion Resorts. Altre foto: <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> (licenze libere, autori sulle singole pagine). Meteo previsto al 20/12/2026, può cambiare.</small>
 </footer>
 
+<!-- ================= SPLASH + JUKEBOX ================= -->
+<div class="splash" id="splash" role="button" aria-label="Apri il regalo">
+  <div class="stars" id="splashStars"></div>
+  <div class="box">🎁</div>
+  <h2>Hai ricevuto un regalo!</h2>
+  <p>Per Giulia e Mamma Ketty, con amore ❤️</p>
+  <div class="tap">Tocca per aprirlo 🎶</div>
+  <button class="skip" id="skipMusic" type="button">entra senza musica</button>
+</div>
+
+<div class="jukebox hide" id="jukebox">
+  <div class="top"><span class="eq"><i></i><i></i><i></i></span><b>🎄 Radio Natale</b><button class="mini" id="jbMini" title="Rimpicciolisci">➖</button></div>
+  <div class="vid"><div id="ytplayer"></div></div>
+  <div class="now" id="jbNow">Caricamento…</div>
+  <div class="ctrl"><button id="jbPlay" title="Pausa / Play">⏸️</button><button id="jbNext" title="Canzone successiva">⏭️</button></div>
+</div>
+
 <button class="gift" id="gift" title="Premi qui!">🎁</button>
 
 <script>
@@ -643,6 +693,78 @@ function burst(n=30){
   }
 }
 document.getElementById('gift').addEventListener('click',()=>burst(40));
+
+
+// ---------- RADIO NATALE (YouTube) ----------
+const SONGS = [
+  ['yXQViqx6GMY','Mariah Carey · All I Want for Christmas Is You'],
+  ['QJ5DOWPGxwg','Michael Bublé · It\'s Beginning to Look a Lot Like Christmas'],
+  ['E8gmARGvPlI','Wham! · Last Christmas'],
+  ['TFsZy9t-qDc','Brenda Lee · Rockin\' Around the Christmas Tree'],
+  ['nlR0MkrRklg','Ariana Grande · Santa Tell Me'],
+  ['N8NcQzMQN_U','José Feliciano · Feliz Navidad'],
+  ['AN_R4pR1hck','Andy Williams · It\'s the Most Wonderful Time of the Year'],
+  ['Dkq3LD-4pmM','Michael Bublé · Holly Jolly Christmas'],
+  ['SnA52s7qceM','Michael Bublé · Santa Claus Is Coming to Town'],
+  ['EM2Fnp_qnE8','Kelly Clarkson · Underneath the Tree'],
+  ['LUjn3RpkcKY','Justin Bieber · Mistletoe']
+];
+// ordine casuale, ogni visita parte da una canzone diversa
+const order = SONGS.map((_,i)=>i).sort(()=>Math.random()-.5);
+let pos = 0, player = null, ready = false, wantPlay = false, playing = false, fails = 0;
+const jb = document.getElementById('jukebox');
+const nowEl = document.getElementById('jbNow');
+const playBtn = document.getElementById('jbPlay');
+function current(){ return SONGS[order[pos]]; }
+function showNow(){ nowEl.textContent = '🎶 ' + current()[1]; }
+
+const tag = document.createElement('script');
+tag.src = 'https://www.youtube.com/iframe_api';
+document.head.appendChild(tag);
+window.onYouTubeIframeAPIReady = function(){
+  player = new YT.Player('ytplayer', {
+    videoId: current()[0],
+    playerVars: { playsinline:1, rel:0, modestbranding:1, controls:0, fs:0, iv_load_policy:3 },
+    events: {
+      onReady: () => { ready = true; showNow(); if (wantPlay) { player.playVideo(); } },
+      onStateChange: e => {
+        if (e.data === YT.PlayerState.ENDED) next();
+        if (e.data === YT.PlayerState.PLAYING) { playing = true; fails = 0; jb.classList.remove('paused'); playBtn.textContent='⏸️'; }
+        if (e.data === YT.PlayerState.PAUSED) { playing = false; jb.classList.add('paused'); playBtn.textContent='▶️'; }
+      },
+      onError: () => { if (++fails < SONGS.length) next(); }
+    }
+  });
+};
+function next(){
+  pos = (pos + 1) % order.length; // in loop per sempre
+  showNow();
+  if (ready) player.loadVideoById(current()[0]);
+}
+playBtn.addEventListener('click', () => { if(!ready) return; playing ? player.pauseVideo() : player.playVideo(); });
+document.getElementById('jbNext').addEventListener('click', next);
+document.getElementById('jbMini').addEventListener('click', () => {
+  jb.classList.toggle('small');
+  document.getElementById('jbMini').textContent = jb.classList.contains('small') ? '➕' : '➖';
+});
+
+// ---------- SPLASH ----------
+const splash = document.getElementById('splash');
+const ss = document.getElementById('splashStars');
+for (let i=0;i<26;i++){ const st=document.createElement('span'); st.textContent=['⭐','✨','❄️'][i%3]; st.style.left=Math.random()*100+'%'; st.style.top=Math.random()*100+'%'; st.style.animationDelay=(Math.random()*2.4)+'s'; ss.appendChild(st); }
+function openGift(withMusic){
+  splash.classList.add('gone');
+  burst(50);
+  if (withMusic){
+    jb.classList.remove('hide');
+    wantPlay = true;
+    if (ready) player.playVideo(); // dentro il tocco: così i telefoni fanno partire l'audio
+  }
+  // sul telefono, dopo qualche secondo il jukebox si rimpicciolisce per non coprire il testo
+  if (withMusic && window.innerWidth < 620) setTimeout(() => { jb.classList.add('small'); document.getElementById('jbMini').textContent='➕'; }, 9000);
+}
+document.getElementById('skipMusic').addEventListener('click', e => { e.stopPropagation(); openGift(false); });
+splash.addEventListener('click', () => openGift(true));
 
 // ---------- reveal on scroll ----------
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.12});
