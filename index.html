@@ -212,12 +212,8 @@
   .jukebox{position:fixed;left:12px;bottom:12px;z-index:90;width:236px;background:#fff;border-radius:20px;box-shadow:0 14px 34px rgba(6,58,74,.3);overflow:hidden;border:3px solid var(--xmas);transition:width .3s}
   .jukebox .top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(90deg,var(--xmas),#a3162a);color:#fff}
   .jukebox .top b{font-family:'Fredoka';font-size:.95rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .jukebox .disc{display:flex;align-items:center;justify-content:center;gap:10px;height:92px;background:radial-gradient(circle at 50% 40%,#13586b,var(--deep));position:relative;overflow:hidden}
-  .jukebox .disc .rec{font-size:58px;line-height:1;animation:spin 3.2s linear infinite}
-  .jukebox .disc .em{font-size:34px;animation:bob 1.8s ease-in-out infinite}
-  .paused .disc .rec,.paused .disc .em{animation-play-state:paused}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .jukebox .vid{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+  .jukebox .vid iframe,.jukebox .vid #ytplayer{position:absolute;inset:0;width:100%;height:100%;border:0}
   .jukebox .now{padding:8px 10px 2px;font-weight:800;font-size:.82rem;color:var(--deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .jukebox .ctrl{display:flex;gap:6px;padding:6px 10px 10px}
   .jukebox .ctrl button{flex:1;border:none;border-radius:12px;background:var(--sand);font-size:1.15rem;padding:7px 0;cursor:pointer}
@@ -229,7 +225,7 @@
   .paused .eq i{animation-play-state:paused;height:4px}
   @keyframes eq{0%,100%{height:4px}50%{height:14px}}
   .jukebox.small{width:150px}
-  .jukebox.small .now,.jukebox.small .disc{display:none}
+  .jukebox.small .now,.jukebox.small .ctrl{display:none}
   @media(max-width:620px){.jukebox{width:200px;left:10px;bottom:10px}.jukebox.small{width:132px}}
 </style>
 </head>
@@ -604,7 +600,7 @@
   <div style="font-size:3rem">🎄🌴🐠</div>
   <h3>Buon Natale, famiglia! ❤️</h3>
   <p>Non vedo l'ora di partire con voi.<br>— Patricio</p>
-  <small>Foto dell'hotel: Charmillion Resorts. Altre foto: <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> (licenze libere, autori sulle singole pagine). Musica: registrazioni di pubblico dominio delle bande della U.S. Air Force, da <a href="https://commons.wikimedia.org/wiki/Category:Audio_files_of_Christmas_carols" target="_blank" rel="noopener">Wikimedia Commons</a>. Meteo previsto al 20/12/2026, può cambiare.</small>
+  <small>Foto dell'hotel: Charmillion Resorts. Altre foto: <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> (licenze libere, autori sulle singole pagine). Meteo previsto al 20/12/2026, può cambiare.</small>
 </footer>
 
 <!-- ================= SPLASH + JUKEBOX ================= -->
@@ -619,8 +615,7 @@
 
 <div class="jukebox hide" id="jukebox">
   <div class="top"><span class="eq"><i></i><i></i><i></i></span><b>🎄 Radio Natale</b><button class="mini" id="jbMini" title="Rimpicciolisci">➖</button></div>
-  <div class="disc"><span class="rec">💿</span><span class="em" id="jbEm">🎄</span></div>
-  <audio id="jbAudio" preload="none"></audio>
+  <div class="vid"><div id="ytplayer"></div></div>
   <div class="now" id="jbNow">Caricamento…</div>
   <div class="ctrl"><button id="jbPlay" title="Pausa / Play">⏸️</button><button id="jbNext" title="Canzone successiva">⏭️</button></div>
 </div>
@@ -700,54 +695,58 @@ function burst(n=30){
 document.getElementById('gift').addEventListener('click',()=>burst(40));
 
 
-// ---------- RADIO NATALE (brani di pubblico dominio, ospitati qui) ----------
+// ---------- RADIO NATALE (YouTube) ----------
 const SONGS = [
-  ['jingle-bells','Jingle Bells','🔔'],
-  ['we-wish-you','We Wish You a Merry Christmas','🎅'],
-  ['deck-the-halls','Deck the Halls','🎄'],
-  ['carol-of-the-bells','Carol of the Bells','🔔'],
-  ['o-christmas-tree','O Christmas Tree (swing)','🎷'],
-  ['first-noel','The First Noel','⭐'],
-  ['joy-to-the-world','Joy to the World','🎺'],
-  ['go-tell-it','Go Tell It on the Mountain','⛰️'],
-  ['good-king-wenceslas','Good King Wenceslas','👑'],
-  ['wassailing','Here We Come A-Wassailing','🥂'],
-  ['wooden-soldiers','Parade of the Wooden Soldiers','💂']
+  ['yXQViqx6GMY','Mariah Carey · All I Want for Christmas Is You'],
+  ['QJ5DOWPGxwg','Michael Bublé · It\'s Beginning to Look a Lot Like Christmas'],
+  ['E8gmARGvPlI','Wham! · Last Christmas'],
+  ['TFsZy9t-qDc','Brenda Lee · Rockin\' Around the Christmas Tree'],
+  ['nlR0MkrRklg','Ariana Grande · Santa Tell Me'],
+  ['N8NcQzMQN_U','José Feliciano · Feliz Navidad'],
+  ['AN_R4pR1hck','Andy Williams · It\'s the Most Wonderful Time of the Year'],
+  ['Dkq3LD-4pmM','Michael Bublé · Holly Jolly Christmas'],
+  ['SnA52s7qceM','Michael Bublé · Santa Claus Is Coming to Town'],
+  ['EM2Fnp_qnE8','Kelly Clarkson · Underneath the Tree'],
+  ['LUjn3RpkcKY','Justin Bieber · Mistletoe']
 ];
-// ordine casuale (Fisher-Yates): ogni visita parte da una canzone diversa
-const order = SONGS.map((_,i)=>i);
-for (let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
-let pos = 0, fails = 0;
-const audio = document.getElementById('jbAudio');
+// ordine casuale, ogni visita parte da una canzone diversa
+const order = SONGS.map((_,i)=>i).sort(()=>Math.random()-.5);
+let pos = 0, player = null, ready = false, wantPlay = false, playing = false, fails = 0;
 const jb = document.getElementById('jukebox');
 const nowEl = document.getElementById('jbNow');
 const playBtn = document.getElementById('jbPlay');
 function current(){ return SONGS[order[pos]]; }
-function load(){
-  const [file,title,em] = current();
-  audio.src = 'musica/' + file + '.mp3';
-  nowEl.textContent = '🎶 ' + title;
-  document.getElementById('jbEm').textContent = em;
-  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title, artist:'Radio Natale 🎄', album:'Il nostro Natale al caldo' });
+function showNow(){ nowEl.textContent = '🎶 ' + current()[1]; }
+
+const tag = document.createElement('script');
+tag.src = 'https://www.youtube.com/iframe_api';
+document.head.appendChild(tag);
+window.onYouTubeIframeAPIReady = function(){
+  player = new YT.Player('ytplayer', {
+    videoId: current()[0],
+    playerVars: { playsinline:1, rel:0, modestbranding:1, controls:0, fs:0, iv_load_policy:3 },
+    events: {
+      onReady: () => { ready = true; showNow(); if (wantPlay) { player.playVideo(); } },
+      onStateChange: e => {
+        if (e.data === YT.PlayerState.ENDED) next();
+        if (e.data === YT.PlayerState.PLAYING) { playing = true; fails = 0; jb.classList.remove('paused'); playBtn.textContent='⏸️'; }
+        if (e.data === YT.PlayerState.PAUSED) { playing = false; jb.classList.add('paused'); playBtn.textContent='▶️'; }
+      },
+      onError: () => { if (++fails < SONGS.length) next(); }
+    }
+  });
+};
+function next(){
+  pos = (pos + 1) % order.length; // in loop per sempre
+  showNow();
+  if (ready) player.loadVideoById(current()[0]);
 }
-function play(){ const p = audio.play(); if (p && p.catch) p.catch(()=>{}); }
-function next(){ pos = (pos + 1) % order.length; load(); play(); } // in loop per sempre
-audio.addEventListener('ended', next);
-audio.addEventListener('error', () => { if (audio.src && ++fails < SONGS.length) next(); });
-audio.addEventListener('playing', () => { fails = 0; jb.classList.remove('paused'); playBtn.textContent='⏸️'; });
-audio.addEventListener('pause', () => { jb.classList.add('paused'); playBtn.textContent='▶️'; });
-playBtn.addEventListener('click', () => { audio.paused ? play() : audio.pause(); });
+playBtn.addEventListener('click', () => { if(!ready) return; playing ? player.pauseVideo() : player.playVideo(); });
 document.getElementById('jbNext').addEventListener('click', next);
 document.getElementById('jbMini').addEventListener('click', () => {
   jb.classList.toggle('small');
   document.getElementById('jbMini').textContent = jb.classList.contains('small') ? '➕' : '➖';
 });
-if ('mediaSession' in navigator){
-  navigator.mediaSession.setActionHandler('nexttrack', next);
-  navigator.mediaSession.setActionHandler('play', play);
-  navigator.mediaSession.setActionHandler('pause', () => audio.pause());
-}
-load();
 
 // ---------- SPLASH ----------
 const splash = document.getElementById('splash');
@@ -758,7 +757,8 @@ function openGift(withMusic){
   burst(50);
   if (withMusic){
     jb.classList.remove('hide');
-    play(); // dentro il tocco: così i telefoni fanno partire l'audio
+    wantPlay = true;
+    if (ready) player.playVideo(); // dentro il tocco: così i telefoni fanno partire l'audio
   }
   // sul telefono, dopo qualche secondo il jukebox si rimpicciolisce per non coprire il testo
   if (withMusic && window.innerWidth < 620) setTimeout(() => { jb.classList.add('small'); document.getElementById('jbMini').textContent='➕'; }, 9000);
